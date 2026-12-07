@@ -1,0 +1,57 @@
+
+#root {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+section {
+  margin-top: 25px;
+}
+
+header {
+  margin-bottom: 25px;
+}
+
+h1, h2 {
+  margin-bottom: 10px;
+}
+
+button {
+  margin: 5px;
+  padding: 5px 10px;
+}
+
+input {
+  padding: 5px;
+  width: 300px;
+  max-width: 100%;
+}
+
+.message-item {
+  margin: 15px 0;
+}
+
+.session-item {
+  margin: 8px 0;
+}
+
+.http-entry {
+  margin: 8px 0;
+}
+
+.http-entry-button {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.http-details pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.error-message {
+  color: red;
+}

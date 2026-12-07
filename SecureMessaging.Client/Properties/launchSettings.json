@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "SecureMessaging.Client": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "LAB_CONSOLE_CLIENT_SECRET": "1LLxvDvWhNvfiVenDpEJIbQJ7hGqp50FzagZJtghtxZimINhDL4PlgjCyyBbClCGPwNNT3cMtS02EZYkAb6dMv"
+      }
+    }
+  }
+}

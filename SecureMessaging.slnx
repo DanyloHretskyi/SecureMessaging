@@ -3,4 +3,8 @@
   <Project Path="SecureMessaging.Client/SecureMessaging.Client.csproj" />
   <Project Path="SecureMessaging.Core/SecureMessaging.Core.csproj" />
   <Project Path="SecureMessaging.Tests/SecureMessaging.Tests.csproj" />
+  <Project Path="SecureMessaging.Web/SecureMessaging.Web.esproj">
+    <Build />
+    <Deploy />
+  </Project>
 </Solution>

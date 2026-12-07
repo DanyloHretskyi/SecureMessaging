@@ -2,6 +2,8 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using SecureMessaging.Api.Models;
 using SecureMessaging.Api.Services;
 using SecureMessaging.Core.Models;
 using SecureMessaging.Core.Services;
@@ -14,13 +16,15 @@ public class SessionsController : ControllerBase
 {
     private readonly IRsaService _rsaService;
     private readonly RsaKeyStore _rsaKeyStore;
+    private readonly SessionSettings _sessionSettings;
     private readonly AesSessionStore _sessionStore;
 
-    public SessionsController(IRsaService rsaService, RsaKeyStore rsaKeyStore, AesSessionStore sessionStore)
+    public SessionsController(IRsaService rsaService, RsaKeyStore rsaKeyStore, AesSessionStore sessionStore, IOptions<SessionSettings> sessionSettings)
     {
         _rsaService = rsaService;
         _rsaKeyStore = rsaKeyStore;
         _sessionStore = sessionStore;
+        _sessionSettings = sessionSettings.Value;
     }
 
     [HttpPost("establish")]
@@ -60,8 +64,12 @@ public class SessionsController : ControllerBase
             if (keyBytes.Length != 32 || ivBytes.Length != 16)
                 return BadRequest("Invalid AES key or IV size.");
 
-            // Store the session in memory
-            if (!_sessionStore.Add(sessionId, aesKey))
+            // Calculate the expiration time in UTC
+            DateTimeOffset expiresAt = DateTimeOffset.UtcNow
+                .AddMinutes(_sessionSettings.DurationMinutes);
+
+            // Store the AES key together with the expiration time
+            if (!_sessionStore.Add(sessionId, aesKey, expiresAt))
                 return Conflict("Session already exists.");
 
             return Ok("Session established successfully.");
@@ -79,4 +87,20 @@ public class SessionsController : ControllerBase
             return BadRequest("Invalid session data format.");
         }
     }
+
+    [HttpGet]
+    public IActionResult GetSessions()
+    {
+        var sessions = _sessionStore.GetAll()
+            .Select(entry => new
+            {
+                SessionId = entry.Key,
+                IsValid = DateTimeOffset.UtcNow < entry.Value.ExpiresAt,
+                ExpiresAt = entry.Value.ExpiresAt
+            });
+
+        return Ok(sessions);
+    }
+
+
 }

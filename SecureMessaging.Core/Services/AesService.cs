@@ -24,8 +24,6 @@ public class AesService : IAesService
         };
     }
 
-
-
     public string Encrypt(AesKey aesKey, string plainText)
     {
         // Create and configure an AES instance

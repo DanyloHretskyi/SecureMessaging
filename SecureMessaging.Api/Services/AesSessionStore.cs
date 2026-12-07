@@ -1,25 +1,32 @@
 ﻿
 using System.Collections.Concurrent;
+using SecureMessaging.Api.Models;
 using SecureMessaging.Core.Models;
 
 namespace SecureMessaging.Api.Services;
 
 public class AesSessionStore
 {
-    // Store AES keys by their session IDs
-    private readonly ConcurrentDictionary<string, AesKey> _sessions = new();
+    private readonly ConcurrentDictionary<string, ClientSession> _sessions = new();
 
-    public bool Add(string sessionId, AesKey aesKey)
+    public bool Add(string sessionId, AesKey aesKey, DateTimeOffset expiresAt)
     {
-        // Add a new session if the ID does not already exist
-        return _sessions.TryAdd(sessionId, aesKey);
+        var session = new ClientSession
+        {
+            AesKey = aesKey,
+            ExpiresAt = expiresAt
+        };
+
+        return _sessions.TryAdd(sessionId, session);
     }
 
-    public AesKey? Get(string sessionId)
+    public ClientSession? GetSession(string sessionId)
     {
-        // Find the AES key associated with the session
-        return _sessions.TryGetValue(sessionId, out var aesKey)
-            ? aesKey
-            : null;
+        return _sessions.TryGetValue(sessionId, out var session) ? session : null;
+    }
+
+    public IEnumerable<KeyValuePair<string, ClientSession>> GetAll()
+    {
+        return _sessions.ToArray();
     }
 }
